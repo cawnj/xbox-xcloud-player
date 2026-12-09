@@ -126,16 +126,26 @@ export default class GamepadDriver implements Driver {
         setTimeout(() => { this.run() }, 1000 / 60)
     }
 
+    private getGamepads():Array<Gamepad> {
+        return Array.from(navigator.getGamepads())
+            .filter((gamepad): gamepad is Gamepad => gamepad?.connected === true)
+            .slice(0, 4)
+    }
+
+    getGamepad(index:number):Gamepad | undefined {
+        return this.getGamepads()[index]
+    }
+
     requestStates():Array<InputFrame> {
-        const gamepads = navigator.getGamepads()
+        const gamepads = this.getGamepads()
         // let foundActive = false
         const states:Array<InputFrame> = []
         for (let gamepad = 0; gamepad < gamepads.length; gamepad++) {
             const gamepadState = gamepads[gamepad]
 
-            if (gamepadState !== null && gamepadState.connected) {
+            if (gamepadState !== undefined && gamepadState.connected) {
                 const state = this.mapStateLabels(gamepadState.buttons, gamepadState.axes)
-                state.GamepadIndex = gamepadState.index
+                state.GamepadIndex = gamepad
                 states.push(state)
             }
         }
