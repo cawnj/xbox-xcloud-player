@@ -217,8 +217,11 @@ export default class InputChannel extends BaseChannel {
             i += 9
 
             // Check if we have an active gamepad and rumble enabled
-            const gamepad = (navigator.getGamepads()[gamepadIndex] as any)
-            if(gamepad !== null && this._rumbleEnabled === true){
+            const driver = this.getClient()._inputDriver
+            const gamepad = driver.getGamepad !== undefined
+                ? driver.getGamepad(gamepadIndex)
+                : navigator.getGamepads()[gamepadIndex]
+            if(gamepad != null && this._rumbleEnabled === true){
 
                 const rumbleData = {
                     startDelay: 0,
